@@ -188,7 +188,7 @@ Com cor de marca: `primary = P`; `primary_dark` = P escurecida ~20%; `primary_so
 <blindagem_contra_erro_humano>
 - Toda coluna categórica de entrada com validação por lista vinda de cadastro (rejeitar inválido, não só avisar).
 - Datas com validação de data; números com validação ≥ 0 (ou faixa plausível); campos obrigatórios destacados por formatação condicional quando vazios na linha preenchida.
-- Colunas calculadas e todas as abas de apresentação/cálculo protegidas. No Excel, proteção **sem senha** por padrão (evita acidente, não bloqueia a consultoria) — informe isso; se o usuário pedir senha, use a que ele fornecer.
+- Colunas calculadas e todas as abas de apresentação/cálculo protegidas (exceção no Excel: a aba com a Tabela de entrada, ver `<rota_excel>`). No Excel, proteção **sem senha** por padrão (evita acidente, não bloqueia a consultoria) — informe isso; se o usuário pedir senha, use a que ele fornecer.
 - Fórmulas de agregação sempre sobre a coluna/tabela inteira (referência estruturada ou intervalo aberto), nunca sobre intervalos fixos que param de crescer.
 - `SEERRO/IFERROR` apenas onde o erro é esperado (ex.: divisão com denominador possivelmente zero, busca de item ainda não cadastrado). Não envolva fórmulas inteiras em `SEERRO` para esconder erro de lógica.
 - Parâmetros (meta, alíquota, data de corte, "hoje") ficam em `Config` como intervalos nomeados. Nenhum número mágico dentro de fórmula.
@@ -264,7 +264,11 @@ function atualizarDashboard()// recria gráficos/slicers se necessário
 - Visual: `hide_gridlines(2)`, `hide_row_col_headers()` nas abas de apresentação, `set_zoom`, `freeze_panes`, `set_tab_color`, `set_column/set_row` com larguras/alturas do design system, `add_sparkline` nos cartões de KPI, formatação condicional (escalas, ícones, fórmulas) para status e variações.
 - Navegação: `write_url(..., "internal:'📊 Dashboard'!A1", string="Dashboard")` na barra de app de cada aba.
 - Gráficos (`add_chart`): fonte em intervalos da `_CALC`; aplique cores dos tokens, remova bordas (`set_chartarea({'border': {'none': True}})`), grade horizontal clara, fonte do design system; combine coluna + linha para "realizado vs. meta".
-- Proteção: `protect()` nas abas de apresentação/cálculo; na aba de entrada, desbloqueie (`locked: False`) apenas as colunas digitáveis da tabela antes de proteger, permitindo `insert_rows`/`autofilter`/`sort`. Proteja a estrutura da pasta se o cliente costuma apagar abas.
+- Proteção: `protect()` nas abas de apresentação/cálculo. **Não proteja a aba que contém a Tabela de entrada**: em planilha protegida, a Tabela Excel não cresce quando o usuário digita abaixo dela, o que quebra o fluxo de lançamento. Nessa aba, a blindagem vem das validações, das colunas calculadas da própria Tabela (que se refazem sozinhas), de um estilo visual distinto para as colunas calculadas e de formatação condicional para obrigatórios vazios. Proteja a estrutura da pasta se o cliente costuma apagar abas.
+- Referências estruturadas dentro de Tabelas: grave a forma completa `tb_Vendas[[#This Row],[Coluna]]` em vez de `[@Coluna]`. O XlsxWriter converte `[@Coluna]` para a sintaxe abreviada de 2007, que o Excel aceita mas o LibreOffice não avalia, e aí toda a verificação dá `#N/A` falso.
+- **Nunca use `TEXT()` com códigos de data** (`"mmm/yy"`, `"dd/mm/yyyy"`): esses códigos são traduzidos no Excel em português (`aaaa` em vez de `yyyy`), e a fórmula devolve lixo no computador do cliente. Formate a célula com `num_format`; nos gráficos, use `text_axis: True` com `num_format` no eixo.
+- Rankings/Top N sem matriz dinâmica (compatível com qualquer versão): coluna-chave `valor − n/1.000.000` para desempate, depois `LARGE` + `INDEX/MATCH`.
+- Dimensionamento: `set_row` é em **pontos** (1 pt ≈ 1,33 px) e `set_column` em caracteres (≈ 7·w + 5 px), enquanto gráficos e `x/y_offset` são em **pixels**. Calcule o tamanho do gráfico a partir do cartão de células que o contém e confira na imagem renderizada.
 - XlsxWriter não grava valores calculados em cache: alguns visualizadores (prévia do e-mail, celular) mostram 0 até recalcular. Se o LibreOffice estiver disponível, recalcule e salve uma cópia para conferir; o Excel desktop recalcula ao abrir.
 
 **Validação antes de entregar**

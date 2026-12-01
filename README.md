@@ -19,6 +19,10 @@ Skill que transforma a planilha legada de um cliente em um sistema gerencial com
 5. **Migração:** de-para, registros excluídos com motivo, conciliação por período, delta pós-corte e roteiro de virada.
 6. **Entrega:** resumo executivo, instalação para leigo, testes de aceitação, limitações e roadmap para a manutenção mensal.
 
+## Exemplo completo
+
+Veja [`exemplo/`](exemplo/README.md): a planilha legada fictícia, o laudo, o `.xlsx` turbinado, o plano de migração e as imagens das abas.
+
 ## 2. Instalação
 
 Compacte a pasta `planilhas-turbo-webapp/` em `.zip` (a pasta precisa estar na raiz do zip) e faça o upload em **Configurações › Capacidades › Skills** no claude.ai.
